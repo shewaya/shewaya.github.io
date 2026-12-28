@@ -291,11 +291,11 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--redd);opacity:1}
     </div>
     <div class="steps"><span>١ افهم القصة</span><span>٢ اسمع وردّد</span><span>٣ احفظ بالإخفاء</span><span>٤ سمّع تراكمي</span><span>٥ راجع بكرة</span></div>
     <nav id="tabs" role="tablist">
+      <button data-t="gram" aria-selected="false">التراكيب ⭐</button>
       <button data-t="mem" aria-selected="true">احفظ</button>
       <button data-t="rec" aria-selected="false">سمّع</button>
       <button data-t="story" aria-selected="false">القصة</button>
       <button data-t="voc" aria-selected="false">الكلمات</button>
-      <button data-t="gram" aria-selected="false">التراكيب</button>
     </nav>
   </div>
 </header>
@@ -385,8 +385,13 @@ section[hidden]{display:none}
 
 <section id="gram" hidden>
   <style>.g{padding:18px 0;border-bottom:2px solid var(--line)}.g h3{margin:0;font-size:26px;color:var(--redd);direction:ltr;text-align:right}.g .sum{margin:2px 0 10px;font-weight:600}.nt{background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0}.nt .zh{direction:ltr;text-align:left;font-size:15px;color:var(--mute)}.nt p{margin:2px 0;font-size:15px}.lz{font-size:14px;color:var(--jade);margin-top:8px}.g .a{color:var(--ink);font-size:17px;font-weight:600;border-inline-start:3px solid var(--jade);padding-inline-start:8px}.g .sum{font-size:18px}.nt p:not(.zh){color:var(--ink);font-size:16px}</style>
-  <div class="bar"><div class="seg"><button id="gZh" aria-pressed="true">شرح الكتاب بالصيني</button><button id="gAr" aria-pressed="true">معنى الأمثلة</button></div></div>
-  <p class="hint">الشرح والأمثلة من الكتاب نفسه. احفظي الأمثلة بنفس الطريقة: اسمعي، ردّدي، وبعدين خبّي المعنى وسمّعي، من «احفظ» و«سمّع» ← أمثلة التراكيب.</p>
+  <style>.bk{display:inline-block;min-width:2.2em;border-bottom:3px solid var(--redd);color:transparent;cursor:pointer;text-align:center}.bk.on{color:var(--redd);font-weight:700}
+.qz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}.qz .q{font-size:26px;line-height:1.6;direction:ltr;text-align:left;margin:6px 0 14px}
+.qz .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.qz .opts button{min-height:52px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font-size:20px;font-family:"Noto Serif SC",serif}
+.qz .opts button.ok{background:#0f7a4f;color:#fff;border-color:transparent}.qz .opts button.no{background:#b8291c;color:#fff;border-color:transparent}.qz .fb{margin-top:12px}</style>
+  <div class="bar"><div class="seg" id="gMode"><button data-m="learn" aria-pressed="true">الشرح</button><button data-m="fill" aria-pressed="false">املا الفراغ</button><button data-m="quiz" aria-pressed="false">اختبار سريع</button></div></div>
+  <div class="bar" id="gLearnBar"><div class="seg"><button id="gZh" aria-pressed="true">شرح الكتاب بالصيني</button><button id="gAr" aria-pressed="true">معنى الأمثلة</button></div></div>
+  <p class="hint" id="gHint">الشرح والأمثلة من الكتاب نفسه. بعد ما تفهمي التركيب، جرّبي «املا الفراغ» و«اختبار سريع».</p>
   <div id="gramList"></div>
 </section>
 
@@ -529,11 +534,42 @@ $("vReset").onclick=vInit;
 $("vMode").onclick=()=>{arFront=!arFront;st.arF=arFront;flip=false;save();vRender()};
 
 /* grammar */
-let gZh=true,gAr=true;
-function renderGram(){$("gramList").innerHTML=G.map((g,gi)=>`<div class="g"><h3 class="zh">${g.t}</h3><p class="sum">${g.s}</p>${g.p.map((x,k)=>x[0]==="n"?(gZh||gAr?`<div class="nt">${gZh?`<p class="zh">${x[1]}</p>`:""}<p>${x[2]}</p></div>`:""):`<div class="sen"><div class="c zh">${x[1]}</div><button class="say" data-g="${gi}-${k}" aria-label="اسمع">🔊</button>${gAr?`<div class="a">${x[2]}</div>`:""}</div>`).join("")}${g.l>=0?`<p class="lz">في الدرس: <span class="zh">${S[g.l][1]}</span></p>`:""}</div>`).join("")}
+let gZh=true,gAr=true,gMode="learn",qz=[],qi=0,qs=0,qa=false;
+const KW={"难怪":["难怪"],"简直":["简直"],"不知（道）…好":["不知道"],"其实":["其实"],"主要":["主要"],"尽管…，还是…":["尽管","还是"],"越V越…":["越"],"“起来”的引申意义":["起来"],
+"只有…才…":["只有","才"],"只要…就…":["只要","就"],"另外\u3000另\u3000别的":["另外","别的","另"],"总（是）":["总是","总"],"既然…就…":["既然","就"],"从来":["从来"],
+"只好":["只好"],"无论如何 ＝ 不论怎么样":["无论如何"],"无论（不论）…都/也…":["无论"],"人家（代词）":["人家"],"再说":["再说"],
+"倒（是）":["倒是","倒"],"确实":["确确实实","确实"],"进行":["进行"],"增加":["增加"],"受":["受"],"意识":["意识"],
+"谈不上":["谈不上"],"怪不得":["怪不得"],"以……为……":["以","为"],"除了……以外":["除了","以外"],"由于……所以":["由于","所以"],
+"搞":["搞"],"连词“况且”":["况且"],"“说……就”":["说","就"],"动词“掉”":["掉"],"动词“走”":["走"]};
+const kwOf=g=>KW[g.t]||null;
+const reOf=ks=>new RegExp(ks.slice().sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+const blankIt=(z,ks)=>z.replace(reOf(ks),m=>`<span class="bk" data-w="${m}">${m}</span>`);
+const label=ks=>ks.join(" … ");
+function renderLearn(){$("gramList").innerHTML=G.map((g,gi)=>`<div class="g"><h3 class="zh">${g.t}</h3><p class="sum">${g.s}</p>${g.p.map((x,k)=>x[0]==="n"?(gZh||gAr?`<div class="nt">${gZh?`<p class="zh">${x[1]}</p>`:""}<p>${x[2]}</p></div>`:""):`<div class="sen"><div class="c zh">${x[1]}</div><button class="say" data-g="${gi}-${k}" aria-label="اسمع">🔊</button>${gAr?`<div class="a">${x[2]}</div>`:""}</div>`).join("")}${g.l>=0?`<p class="lz">في الدرس: <span class="zh">${S[g.l][1]}</span></p>`:""}</div>`).join("")}
+function renderFill(){$("gramList").innerHTML=G.map((g,gi)=>{const ks=kwOf(g);if(!ks)return"";const ex=g.p.map((x,k)=>[x,k]).filter(([x])=>x[0]==="e"&&reOf(ks).test(x[1]));if(!ex.length)return"";
+  return `<div class="g"><h3 class="zh">${g.t}</h3><p class="sum">دوسي على الفراغ عشان تشوفي الكلمة الناقصة.</p>${ex.map(([x,k])=>`<div class="sen"><div class="c zh">${blankIt(x[1],ks)}</div><button class="say" data-g="${gi}-${k}" aria-label="اسمع">🔊</button><div class="a">${x[2]}</div></div>`).join("")}</div>`}).join("")||'<p class="hint">مفيش تمرين فراغات للدرس ده.</p>'}
+function buildQuiz(){qz=[];const groups=G.map((g,gi)=>({gi,ks:kwOf(g)})).filter(x=>x.ks);
+  groups.forEach(({gi,ks})=>G[gi].p.forEach(x=>{if(x[0]==="e"&&reOf(ks).test(x[1]))qz.push({gi,z:x[1],ar:x[2],ks})}));
+  for(let i=qz.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qz[i],qz[j]]=[qz[j],qz[i]]}
+  qz.forEach(q=>{const others=groups.filter(x=>x.gi!==q.gi).map(x=>label(x.ks));for(let i=others.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[others[i],others[j]]=[others[j],others[i]]}
+    q.opts=[label(q.ks),...others.slice(0,3)];for(let i=q.opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q.opts[i],q.opts[j]]=[q.opts[j],q.opts[i]]}});
+  qi=0;qs=0;qa=false}
+function renderQuiz(){if(!qz.length){$("gramList").innerHTML='<p class="hint">مفيش أسئلة للدرس ده.</p>';return}
+  if(qi>=qz.length){$("gramList").innerHTML=`<div class="qz"><h3 style="margin:0 0 6px">خلصتي! النتيجة: ${arN(qs)} من ${arN(qz.length)}</h3><p class="hint">الأسئلة اللي غلطتي فيها راجعيها في «الشرح» و«املا الفراغ».</p><button class="btn ok" id="qAgain">اختبار جديد</button></div>`;$("qAgain").onclick=()=>{buildQuiz();renderQuiz()};return}
+  const q=qz[qi];$("gramList").innerHTML=`<div class="qz"><div class="hint" style="margin:0">سؤال ${arN(qi+1)} من ${arN(qz.length)} · صح ${arN(qs)}</div>
+    <div class="q zh">${q.z.replace(reOf(q.ks),'<span class="bk">＿</span>')}</div><p class="hint">أنهي تركيب يكمّل الجملة؟</p>
+    <div class="opts">${q.opts.map(o=>`<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div class="fb" id="qFb"></div></div>`;
+  qa=false;$("gramList").querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{if(qa)return;qa=true;const ok=b.dataset.o===label(q.ks);if(ok)qs++;
+    $("gramList").querySelectorAll(".opts button").forEach(x=>{if(x.dataset.o===label(q.ks))x.classList.add("ok");else if(x===b)x.classList.add("no")});
+    $("qFb").innerHTML=`<p style="margin:0 0 4px;font-weight:700;color:${ok?"#0f7a4f":"#b8291c"}">${ok?"صح!":"لأ، الإجابة: "+esc(label(q.ks))}</p><p class="zh" style="direction:ltr;text-align:left;font-size:20px;margin:4px 0">${blankIt(q.z,q.ks).replace(/class="bk"/g,'class="bk on"')}</p><p style="margin:0 0 10px">${q.ar}</p><button class="btn ok" id="qNext">${qi+1<qz.length?"السؤال اللي بعده":"النتيجة"}</button> <button class="btn alt" id="qSay">🔊</button>`;
+    $("qNext").onclick=()=>{qi++;renderQuiz()};$("qSay").onclick=()=>speak(q.z)})}
+function renderGram(){document.querySelectorAll("#gMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===gMode));$("gLearnBar").style.display=gMode==="learn"?"":"none";
+  $("gHint").textContent=gMode==="learn"?"الشرح والأمثلة من الكتاب نفسه. بعد ما تفهمي التركيب، جرّبي «املا الفراغ» و«اختبار سريع».":gMode==="fill"?"أمثلة الكتاب والتركيب نفسه مستخبي. قوليه قبل ما تدوسي على الفراغ.":"اختاري التركيب الصح لكل جملة من أمثلة الكتاب.";
+  if(gMode==="learn")renderLearn();else if(gMode==="fill")renderFill();else{if(!qz.length||qz.lesson!==L.n){buildQuiz();qz.lesson=L.n}renderQuiz()}}
+$("gMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;gMode=b.dataset.m;if(gMode==="quiz"){buildQuiz();qz.lesson=L.n}renderGram()};
 $("gZh").onclick=()=>{gZh=!gZh;$("gZh").setAttribute("aria-pressed",gZh);renderGram()};
 $("gAr").onclick=()=>{gAr=!gAr;$("gAr").setAttribute("aria-pressed",gAr);renderGram()};
-$("gramList").onclick=e=>{const b=e.target.closest(".say");if(!b)return;const [a,k]=b.dataset.g.split("-");speak(G[a].p[k][1])};
+$("gramList").onclick=e=>{const bk=e.target.closest(".bk[data-w]");if(bk){bk.classList.add("on");return}const b=e.target.closest(".say");if(!b)return;const [a,k]=b.dataset.g.split("-");speak(G[a].p[k][1])};
 
 /* load a lesson */
 function openLesson(n){
@@ -550,7 +586,7 @@ function openLesson(n){
   $("recScene").innerHTML=sc+(gx?`<optgroup label="أمثلة التراكيب">${gx}</optgroup>`:"");
   if(st.ms&&$("memScene").querySelector(`option[value="${st.ms}"]`))$("memScene").value=st.ms;
   renderMem();renderRec();renderStory();vInit();renderGram();
-  show(st.tab||"mem");
+  show(st.tab||"gram");
   document.title=L.zh+" · شوية 学";
   const wm=$("wm"),own=$("ownLine");if(n>1&&window.__wm){wm.textContent=(window.__wm+"   ·   ").repeat(80);wm.hidden=false;own.textContent="نسخة خاصة بـ "+window.__wm;own.hidden=false}else{wm.hidden=true;own.hidden=true}
 }

@@ -403,7 +403,9 @@ section[hidden]{display:none}
 .acc{max-width:560px}.acc .tabs2{display:flex;gap:6px;margin-bottom:14px}.acc .tabs2 button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-weight:700}
 .acc .tabs2 button[aria-pressed=true]{background:var(--imp,#9b1a17);color:#fff;border-color:transparent}
 .acc form{background:var(--card);border:1px solid var(--line);grid-template-columns:minmax(0,1fr)}
-.acc form input{background:var(--bg);border:1px solid var(--line)}
+.acc form input,.acc form input:-webkit-autofill{background:var(--bg);color:var(--ink);-webkit-text-fill-color:var(--ink);caret-color:var(--ink);border:1px solid var(--line);box-shadow:0 0 0 40px var(--bg) inset}
+#acctIn input{background:var(--bg);color:var(--ink);-webkit-text-fill-color:var(--ink)}
+.acc form label{color:var(--ink)}
 .acc form button{background:var(--imp,#9b1a17);color:#fff}
 .msg{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-weight:600}
 .msg.err{background:#fde4e1;color:#8a1410}.msg.ok{background:#e3f5ec;color:#0f5e3d}
